@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kal Yātrā · काल यात्रा</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%2307060d' stroke='%23e9b44c' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23ff8f1f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Sanskrit:ital@0;1&family=Noto+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: reverent, scholarly, quietly luminous, like a night pūjā under stars.
+   IDEA: a Kālacakra astrolabe: a brass wheel of time read against the night sky.
+   PICTURE: the turning wheel, 1,989 events as stars on 13 rings, a yantra at its hub.
+   COLOUR and TYPE: indigo-black night, saffron and temple gold; Tiro Devanagari Sanskrit + Noto Sans.
+   LAYOUT: era rail on top, wheel with reading panel, then Journey, Time-scales and Saved views. */
+:root{color-scheme:dark;--bg:#07060d;--bg2:#100d1a;--card:#14101fcc;--line:#ffffff1a;--ink:#f4ead8;--mut:#b3a994;--gold:#e9b44c;--saff:#ff8f1f;--ver:#e4572e;--glow:#ffb34766;--r:14px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.neb{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(60% 50% at 80% 10%,#ff8f1f14,transparent 70%),radial-gradient(50% 60% at 10% 90%,#3a1d6a33,transparent 70%),radial-gradient(40% 40% at 50% 50%,#e9b44c0a,transparent 70%)}
+main,header,.rail{position:relative;z-index:1}
+.dev,h1,h2,h3,.disp{font-family:"Tiro Devanagari Sanskrit",Georgia,serif;font-weight:400}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+a{color:var(--gold)}
+header{display:flex;align-items:center;gap:12px;padding:10px max(3vw,12px);background:linear-gradient(#07060df2,#07060dcc);backdrop-filter:blur(10px);position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:10px;margin-right:auto;text-decoration:none;color:var(--ink)}
+.brand b{font-family:"Tiro Devanagari Sanskrit",serif;font-weight:400;font-size:26px;color:var(--gold);line-height:1}
+.brand span{font-size:14px;color:var(--mut)}
+nav.tabs{display:flex;gap:4px;background:#ffffff0d;border:1px solid var(--line);border-radius:999px;padding:3px}
+nav.tabs a{padding:7px 14px;border-radius:999px;text-decoration:none;color:var(--mut);font-size:14px;white-space:nowrap;min-height:36px;display:flex;align-items:center;gap:6px}
+nav.tabs a .dev{font-size:15px}
+nav.tabs a[aria-current]{background:linear-gradient(135deg,var(--saff),var(--gold));color:#1a0f00;font-weight:600}
+.search{position:relative;flex:0 1 260px}
+.search input{width:100%;height:40px;border-radius:999px;border:1px solid var(--line);background:#ffffff0d;padding:0 14px 0 36px;font-size:16px}
+.search svg{position:absolute;left:12px;top:12px;opacity:.6}
+.rail{display:flex;gap:6px;overflow-x:auto;padding:10px max(3vw,12px);scroll-snap-type:x proximity;scrollbar-width:thin;border-bottom:1px solid var(--line);background:#07060d99;position:sticky;top:61px;z-index:15;backdrop-filter:blur(8px)}
+.era{flex:none;scroll-snap-align:start;border:1px solid var(--line);background:#ffffff08;border-radius:12px;padding:6px 12px;text-align:left;line-height:1.25;min-height:44px;transition:.25s}
+.era .dev{display:block;font-size:16px;color:var(--ink)}
+.era small{font-size:12px;color:var(--mut)}
+.era[aria-pressed=true]{border-color:var(--gold);background:#e9b44c1f;box-shadow:0 0 18px #e9b44c33}
+.era[aria-pressed=true] .dev{color:var(--gold)}
+main{padding:clamp(14px,2.5vw,32px) max(3vw,12px) 60px;max-width:1400px;margin:0 auto}
+.view{display:none}.view.on{display:block;animation:fade .5s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+/* chakra */
+.stage{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(16px,2.5vw,36px);align-items:start}
+.wheelbox{position:relative;aspect-ratio:1;width:min(100%,calc(100vh - 270px));min-width:min(100%,420px);margin:auto;touch-action:none;user-select:none}
+.wheelbox canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+.wheelbox canvas:active{cursor:grabbing}
+.hint{position:absolute;bottom:-26px;left:0;right:0;text-align:center;font-size:13px;color:var(--mut);pointer-events:none}
+.ctl{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:34px}
+.btn{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#ffffff0d;display:inline-flex;align-items:center;gap:6px;font-size:14px;transition:.2s}
+.btn:hover{border-color:#e9b44c88;background:#e9b44c14}
+.btn[aria-pressed=true]{background:#ff8f1f26;border-color:var(--saff);color:#ffd3a3}
+.btn.pri{background:linear-gradient(135deg,var(--saff),var(--gold));color:#1a0f00;border:0;font-weight:600}
+.btn svg{width:16px;height:16px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,2.2vw,28px);backdrop-filter:blur(6px);position:relative;overflow:hidden}
+.panel::before{content:"";position:absolute;inset:-1px;border-radius:20px;padding:1px;background:linear-gradient(160deg,#e9b44c66,transparent 40%,transparent 70%,#ff8f1f44);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.kicker{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--mut)}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:2px 10px;border:1px solid var(--line);font-size:13px;white-space:nowrap}
+.dot{width:9px;height:9px;border-radius:50%;flex:none;box-shadow:0 0 8px currentColor;background:currentColor}
+.ptitle{font-size:clamp(28px,3.2vw,42px);line-height:1.08;margin:12px 0 6px;text-wrap:balance}
+.pdate{font-size:17px;color:var(--gold);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.pdesc{color:#e6dcc9;margin:14px 0;display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}
+.cal{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.cal span{font-size:13px;background:#ffffff0a;border-radius:8px;padding:3px 9px;color:var(--mut);white-space:nowrap}
+.cal b{color:var(--ink);font-weight:500}
+.near{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.near h4{margin:0 0 6px;font-size:13px;font-weight:500;color:var(--mut)}
+.near button{display:flex;gap:10px;width:100%;text-align:left;background:none;border:0;padding:7px 4px;border-radius:8px;align-items:center;min-height:40px}
+.near button:hover{background:#ffffff0d}
+.near .yr{flex:none;width:92px;font-size:13px;color:var(--mut);white-space:nowrap;text-align:right}
+.near .t{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cert0{color:#8fd694}.cert1{color:#ffd166}.cert2{color:#c9a7ff}
+/* yatra */
+.ehead{position:relative;margin:34px 0 12px;padding:22px 24px;border-radius:20px;background:linear-gradient(120deg,#e9b44c17,#ff8f1f08 60%,transparent);border:1px solid var(--line);display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 20px;align-items:center}
+.ehead .num{grid-row:span 3;font-family:"Tiro Devanagari Sanskrit",serif;font-size:56px;color:var(--gold);line-height:1;opacity:.9}
+.ehead h2{margin:0;font-size:clamp(26px,3vw,36px);line-height:1.1}
+.ehead h2 em{font-style:normal;color:var(--mut);font-size:.6em;margin-left:8px;font-family:"Noto Sans",sans-serif}
+.ehead p{margin:0;color:#ddd2bd;max-width:70ch}
+.ehead small{color:var(--mut)}
+.rows{display:grid;gap:2px}
+.row{display:grid;grid-template-columns:120px 14px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:none;border:0;text-align:left;width:100%;min-height:48px;content-visibility:auto;contain-intrinsic-size:48px;transition:background .2s}
+.row:hover{background:#ffffff0b}
+.row .yr{text-align:right;color:var(--mut);font-size:14px;white-space:nowrap}
+.row .t{font-size:16px}
+.row .rg{color:var(--mut);font-size:13px;white-space:nowrap}
+.spine{position:relative}
+.spine::before{content:"";position:absolute;left:144px;top:0;bottom:0;width:1px;background:linear-gradient(transparent,#e9b44c55 5%,#e9b44c55 95%,transparent)}
+.count{color:var(--mut);font-size:14px;margin:0 0 6px}
+/* kala */
+.k-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center}
+.big{font-family:"Tiro Devanagari Sanskrit",serif;font-size:clamp(56px,9vw,120px);line-height:1;color:var(--gold);text-shadow:0 0 40px #ff8f1f55}
+.sank{font-size:clamp(20px,2.4vw,28px);line-height:1.5;color:var(--ink)}
+.sank span{border-bottom:1px dotted #e9b44c88;cursor:help}
+.yuga{display:flex;height:74px;border-radius:14px;overflow:hidden;margin:18px 0 6px;border:1px solid var(--line)}
+.yuga div{display:flex;flex-direction:column;justify-content:center;padding:0 10px 0 14px;position:relative;line-height:1.2;overflow:hidden;white-space:nowrap}
+.yuga .dev{font-size:18px}
+.yuga small{font-size:12px;opacity:.8}
+.here{position:absolute;top:-6px;bottom:-6px;width:2px;background:#fff;box-shadow:0 0 12px #fff}
+.ladder{display:grid;gap:8px;margin-top:14px}
+.lad{display:grid;grid-template-columns:200px minmax(0,1fr) 230px;gap:12px;align-items:center}
+.lad .bar{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--saff),var(--gold));box-shadow:0 0 12px #ff8f1f55}
+.lad .v{text-align:right;font-size:14px;color:var(--mut);white-space:nowrap}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.sec{margin-top:40px}
+.sec>h2{font-size:clamp(26px,3vw,34px);margin:0 0 4px}
+.sec>p.lead{color:var(--mut);margin:0 0 14px;max-width:70ch}
+/* overlay + sheet */
+.ov{position:fixed;inset:0;z-index:50;background:#030208cc;backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:16px}
+.ov.on{display:flex;animation:fade .3s}
+.sheet{width:min(820px,100%);max-height:92vh;overflow:auto;background:linear-gradient(180deg,#171223,#0d0a16);border:1px solid #e9b44c44;border-radius:22px;padding:clamp(20px,3vw,36px);position:relative;box-shadow:0 30px 80px #000a,0 0 60px #ff8f1f1a}
+.x{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#ffffff0d;font-size:22px;line-height:1}
+.sheet .ptitle{padding-right:40px}
+.sheet .desc p{margin:0 0 12px;color:#e6dcc9}
+.srcs{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+.srcs h3{margin:0 0 8px;font-size:22px}
+.srcs ol{margin:0;padding-left:22px;display:grid;gap:6px;font-size:14px;color:#d8cdb8}
+.srcs .ty{font-size:12px;color:var(--mut);margin-left:6px;white-space:nowrap}
+.sheet .ctl{justify-content:flex-start;margin-top:18px}
+.filt h3{margin:18px 0 8px;font-size:20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;border-radius:12px;border:1px solid var(--line);background:#ffffff08;padding:5px 12px;text-align:left;line-height:1.2;display:flex;align-items:center;gap:8px;font-size:14px}
+.chip .dev{display:block;font-size:15px}
+.chip small{color:var(--mut);font-size:12px}
+.chip[aria-pressed=false]{opacity:.38}
+select{height:44px;border-radius:12px;border:1px solid var(--line);background:#14101f;padding:0 12px;min-width:220px;font-size:16px}
+#intro{flex-direction:column;text-align:center;background:radial-gradient(circle at 50% 45%,#1a1030f2,#05040af7);gap:10px}
+#intro .big{font-size:clamp(64px,14vw,150px)}
+.sloka{font-size:clamp(18px,2.4vw,26px);color:#f0d9a8;line-height:1.6;max-width:36ch}
+.slt{color:var(--mut);max-width:52ch;font-size:15px}
+.stats{display:flex;gap:28px;flex-wrap:wrap;justify-content:center;margin:12px 0;color:var(--mut);font-size:14px}
+.stats b{display:block;font-family:"Tiro Devanagari Sanskrit",serif;color:var(--ink);font-size:28px;font-weight:400}
+.prog{width:220px;height:3px;background:#ffffff1a;border-radius:2px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}
+.toast{visibility:hidden;opacity:0;position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);background:#1b1528;border:1px solid var(--gold);padding:10px 18px;border-radius:999px;z-index:60;transition:.3s;font-size:14px}
+.toast.on{transform:translateX(-50%);visibility:visible;opacity:1}
+footer{position:relative;z-index:1;text-align:center;color:var(--mut);font-size:13px;padding:24px 16px 40px;border-top:1px solid var(--line)}
+.empty{padding:40px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:18px}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}.wheelbox{width:100%;max-width:560px;min-width:0}.k-hero,.grid3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){
+ header{gap:8px}.brand span{display:none}.search{flex:1 1 100%;order:3}
+ nav.tabs a{padding:6px 10px}nav.tabs a .en{display:none}
+ .rail{top:108px}html{scroll-padding-top:170px}
+ .row{grid-template-columns:78px 12px minmax(0,1fr);gap:8px;padding:9px 6px}.row .rg{display:none}.row .yr{font-size:12px}
+ .spine::before{left:92px}
+ .ehead{grid-template-columns:minmax(0,1fr)}.ehead .num{grid-row:auto;font-size:40px}
+ .lad{grid-template-columns:110px minmax(0,1fr);}.lad .v{grid-column:2;text-align:left}
+ .near .yr{width:70px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas><div class="neb"></div>
+
+<div class="ov on" id="intro" role="dialog" aria-label="Welcome">
+  <div class="big">काल यात्रा</div>
+  <div class="disp" style="font-size:clamp(22px,3vw,32px);margin-top:-4px">Kal Yātrā · A Journey Through Sacred Time</div>
+  <p class="sloka dev">कालोऽस्मि लोकक्षयकृत्प्रवृद्धः</p>
+  <p class="slt">“I am Time, grown mighty, the maker of the worlds’ end.” Bhagavad Gītā 11.32</p>
+  <div class="stats"><span><b id="s-n">1,989</b>moments</span><span><b>13</b>eras</span><span><b id="s-s">14,902</b>sources</span><span><b>3</b>kinds of evidence</span></div>
+  <div class="prog" aria-hidden="true"><i id="pg"></i></div>
+  <p class="slt" id="ld">Gathering the ages…</p>
+  <button class="btn pri" id="begin" disabled style="font-size:16px;padding:0 26px">Begin the yātrā</button>
+</div>
+
+<header>
+  <a class="brand" href="#chakra"><b>काल यात्रा</b><span>Kal Yātrā</span></a>
+  <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Search Rāma, Śaṅkara, Hampi…" aria-label="Search events"></label>
+  <nav class="tabs" aria-label="Views">
+    <a href="#chakra" data-v="chakra"><span class="dev">चक्र</span><span class="en">Wheel</span></a>
+    <a href="#yatra" data-v="yatra"><span class="dev">यात्रा</span><span class="en">Journey</span></a>
+    <a href="#kala" data-v="kala"><span class="dev">काल</span><span class="en">Time</span></a>
+    <a href="#sangraha" data-v="sangraha"><span class="dev">संग्रह</span><span class="en">Saved</span></a>
+  </nav>
+</header>
+<div class="rail" id="rail" aria-label="Eras"></div>
+
+<main>
+<section class="view" id="v-chakra">
+  <div class="stage">
+    <div>
+      <div class="wheelbox" id="wb"><canvas id="wheel" tabindex="0" aria-label="Wheel of time. Drag or scroll to turn, arrow keys to step, Enter to open."></canvas><div class="hint">Drag or scroll to turn · tap a star</div></div>
+      <div class="ctl">
+        <button class="btn" id="b-first" title="First">⏮ <span>Ādi</span></button>
+        <button class="btn" id="b-prev" aria-label="Previous">◀</button>
+        <button class="btn pri" id="b-play" aria-pressed="false">▶ Play</button>
+        <button class="btn" id="b-next" aria-label="Next">▶</button>
+        <button class="btn" id="b-today">Today</button>
+        <button class="btn" id="b-last" title="Last">Anta ⏭</button>
+        <button class="btn" id="b-rand">✦ Surprise</button>
+        <button class="btn" id="b-filt">Filter <span id="fc"></span></button>
+        <button class="btn" id="b-snd" aria-pressed="false">♪ Tānpurā</button>
+      </div>
+    </div>
+    <article class="panel" id="panel" aria-live="polite"></article>
+  </div>
+</section>
+
+<section class="view" id="v-yatra">
+  <p class="count" id="ycount"></p>
+  <div id="ylist"></div>
+</section>
+
+<section class="view" id="v-kala">
+  <div class="k-hero">
+    <div>
+      <p class="kicker">Today in the Purāṇic reckoning</p>
+      <div class="big" id="kali">5127</div>
+      <div class="disp" style="font-size:24px">years of Kali Yuga have begun</div>
+      <div class="cal" id="todaycal" style="margin-top:14px"></div>
+    </div>
+    <div class="panel">
+      <p class="kicker">Our cosmic address, as spoken in every saṅkalpa</p>
+      <p class="sank dev"><span title="In the second half of Brahmā's life (his 51st year)">द्वितीयपरार्धे</span> <span title="In the kalpa of the White Boar">श्वेतवराहकल्पे</span> <span title="In the Manvantara of Vaivasvata, the 7th Manu">वैवस्वतमन्वन्तरे</span> <span title="In the 28th Mahāyuga">अष्टाविंशतितमे</span> <span title="In Kali Yuga, its first quarter">कलियुगे प्रथमपादे</span></p>
+      <p style="color:#ddd2bd;margin:0">In the second half of Brahmā’s life, in the kalpa of the White Boar, in the age of the seventh Manu, Vaivasvata, in the twenty-eighth great age, in the first quarter of Kali Yuga. Hover a phrase to read it.</p>
+    </div>
+  </div>
+  <div class="sec">
+    <h2>चतुर्युग · The four ages</h2>
+    <p class="lead">A Mahāyuga of 4,320,000 years divides 4 : 3 : 2 : 1. Dharma stands on four legs in Satya and on one in Kali. The white line marks where we stand.</p>
+    <div class="yuga" id="yuga"></div>
+  </div>
+  <div class="sec">
+    <h2>कालमान · The ladder of time</h2>
+    <p class="lead">Measures from the Viṣṇu and Bhāgavata Purāṇas and the Sūrya Siddhānta, drawn on a log scale. One year of the devas equals 360 human years.</p>
+    <div class="ladder" id="ladder"></div>
+  </div>
+  <div class="sec">
+    <h2>प्रमाण · How each date is known</h2>
+    <p class="lead">Kal Yātrā marks every date by its kind of evidence, borrowing the Nyāya school’s three means of knowledge.</p>
+    <div class="grid3">
+      <div class="panel"><p class="pdate cert0"><span class="dot"></span><span class="dev" style="font-size:24px">प्रत्यक्ष</span> Pratyakṣa</p><p>Attested. A plain year, fixed by an inscription, chronicle, document or excavation.</p></div>
+      <div class="panel"><p class="pdate cert1"><span class="dot"></span><span class="dev" style="font-size:24px">अनुमान</span> Anumāna</p><p>Estimated. Marked “c.”, a scholarly inference from evidence that gives a range rather than a year.</p></div>
+      <div class="panel"><p class="pdate cert2"><span class="dot"></span><span class="dev" style="font-size:24px">शब्द</span> Śabda</p><p>Traditional. Purāṇic, Siddhāntic or sampradāya reckoning, the testimony of tradition, not dated history.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-sangraha"><div id="saved"></div></section>
+</main>
+
+<footer>Kal Yātrā. Events and sources from the open-source database of <a href="https://timeline.tryambakmedia.in">The Hindu Time Machine</a> by Tryambak Media (<a href="https://www.tryambakmedia.in">tryambakmedia.in</a>), who welcome corrections. Era divisions, Sanskrit labels and calendar conversions are added here; Kali, Vikrama and Śaka years are approximate.</footer>
+
+<div class="ov" id="detail" role="dialog" aria-modal="true" aria-label="Event"><div class="sheet" id="sheet"></div></div>
+<div class="ov" id="filter" role="dialog" aria-modal="true" aria-label="Filters"><div class="sheet filt">
+  <button class="x" data-close aria-label="Close">×</button>
+  <h2 class="ptitle" style="font-size:32px">छलनी · Filter the wheel</h2>
+  <h3>Kinds of event</h3><div class="chips" id="fcat"></div>
+  <h3>Kind of evidence</h3><div class="chips" id="fcert"></div>
+  <h3>Region</h3><select id="freg" aria-label="Region"><option value="">All regions</option></select>
+  <div class="ctl"><button class="btn" id="fall">Show all</button><button class="btn pri" data-close>Done</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const CATS=[
+ ['इतिहास–पुराण','Itihāsa & Purāṇa','#c9a7ff'],['पुरातत्त्व','Civilization & archaeology','#d9a066'],['शास्त्र','Scriptures & texts','#ffd23f'],
+ ['दर्शन','Darśana & philosophy','#6c8cff'],['आचार्य','Ācāryas, saints & seers','#ff9933'],['सम्प्रदाय','Sampradāyas & institutions','#e98aa8'],
+ ['देवालय–तीर्थ','Temples & tīrthas','#f2c14e'],['कला–विद्या','Arts, sciences & letters','#2bd1bd'],['राजवंश','Kingdoms & rulers','#5fc7f0'],
+ ['युद्ध','Wars, invasions & resistance','#ff5a3c'],['राष्ट्र','Reform, law & nation','#9ad86f'],['बृहद्भारत','Beyond Bhārata','#b0c4de'],['भविष्य','Foretold & scheduled','#ffffff']];
+const CERT=[['प्रत्यक्ष','Pratyakṣa','Attested'],['अनुमान','Anumāna','Estimated'],['शब्द','Śabda','Traditional']];
+const ERAS=[
+ ['सृष्टि','Sṛṣṭi','Creation & the Manvantaras','Kalpa begins','The Purāṇas measure time in days of Brahmā. A kalpa of 4.32 billion years holds fourteen Manvantaras, each ruled by a Manu. These are sacred measures of time, not dates.'],
+ ['सत्य–त्रेता','Satya–Tretā','Ages of truth and of Rāma','Traditional yugas','The solar and lunar dynasties: Bhagīratha brings down the Gaṅgā, Paraśurāma, and Rāma of Ayodhyā. Events are placed by traditional yuga reckoning.'],
+ ['द्वापर','Dvāpara','Age of Kṛṣṇa and the Bhārata war','to Kali’s dawn','Kṛṣṇa, the Pāṇḍavas and Kurukṣetra. Tradition sets Kṛṣṇa’s departure on 18 February 3102 BCE, the start of Kali Yuga, and Vyāsa’s arranging of the Vedas just after.'],
+ ['प्राग्-इतिहास','Prāg-itihāsa','Sindhu–Sarasvatī and prehistory','to c. 1500 BCE','From the painted shelters of Bhimbetka to the planned cities of Harappa, Lothal and Dholavira: the archaeological record before the texts.'],
+ ['वैदिक काल','Vaidika Kāla','The Vedic age','c. 1500–600 BCE','The Ṛgveda, the Brāhmaṇas and the early Upaniṣads take shape across Sapta Sindhu and Kuru–Pāñcāla.'],
+ ['महाजनपद','Mahājanapada','Great realms and the Mauryas','600–185 BCE','Sixteen great realms, the Buddha and Mahāvīra, and Magadha’s rise to the Mauryan empire of Candragupta and Aśoka.'],
+ ['सुवर्ण युग','Suvarṇa Yuga','The classical age','185 BCE–550 CE','From the Śuṅgas through the Sātavāhanas and Kuṣāṇas to the Guptas: the Purāṇas fixed, temples in stone, Kālidāsa and Āryabhaṭa.'],
+ ['प्रादेशिक राज्य','Prādeśika Rājya','Temple kingdoms','550–1206','Pallava, Cāḷukya, Rāṣṭrakūṭa, Pāla, Pratihāra and Cōḻa; Ādi Śaṅkara; the Āḻvārs and Nāyaṉmārs sing bhakti across the south.'],
+ ['भक्ति–प्रतिरोध','Bhakti–Pratirodha','Sultanate, resistance and bhakti','1206–1526','The Delhi Sultanate, and the resistance of Vijayanagara, Mewar and Kāmarūpa; bhakti poets rise in every language.'],
+ ['स्वराज्य','Svarājya','Mughals, Marāṭhās and Sikhs','1526–1757','Mughal rule, and the rise of Marāṭhā svarājya under Śivājī, the Sikh Khālsā and Ahom resistance.'],
+ ['नवजागरण','Navajāgaraṇa','Colonial rule and renaissance','1757–1947','Company and Crown rule meet a renaissance of reform and revival, and the long struggle for freedom.'],
+ ['स्वतन्त्र भारत','Svatantra Bhārata','Independent Bhārata','1947–today','A republic restores temples and heritage, and a worldwide diaspora carries dharma abroad.'],
+ ['भविष्य','Bhaviṣya','Scheduled and foretold','2027 onwards','Scheduled melās, then the Purāṇic prophecy: Kali’s decline, Kalki at Śambhala and the return of Satya Yuga.']];
+const DIG='०१२३४५६७८९',dn=n=>String(n).replace(/\d/g,d=>DIG[d]);
+const eraOf=e=>{const y=e[2];if(y>2026.99)return 12;if(e[8]===2&&y<-1500){if(y<-3891102)return 0;if(y<-867102)return 1;return 2}
+ if(y<-1500)return 3;if(y<-600)return 4;if(y<-185)return 5;if(y<550)return 6;if(y<1206)return 7;if(y<1526)return 8;if(y<1757)return 9;if(y<1947)return 10;return 11};
+const fy=y=>{const a=Math.abs(y);if(a>=1e9)return (a/1e9).toFixed(2)+' bn BCE';if(a>=1e6)return (a/1e6).toFixed(a>=1e7?0:1)+' M '+(y<0?'BCE':'CE');const r=Math.floor(a);return (r<10000?String(r):r.toLocaleString('en'))+(y<0?' BCE':(r<1000?' CE':''))};
+const cals=y=>{if(y<-3102||y>9999)return [];const Y=Math.floor(y),o=[];const k=Y<0?3103+Y:Y+3101;o.push(['Kali',k]);
+ if(Y>=-57)o.push(['Vikrama Saṃvat',Y<0?58+Y:Y+57]);if(Y>=79)o.push(['Śaka',Y-78]);return o};
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/sh/g,'s').replace(/ri/g,'r').replace(/aa/g,'a').replace(/ee/g,'i').replace(/oo/g,'u').replace(/w/g,'v');
+let E=[],N=0,vis=[],eraIdx=[],eraFirst=[],SRC=null,cur=0,target=0,sel=-1,playing=null;
+let fcat=new Set(CATS.map((_,i)=>i)),fcert=new Set([0,1,2]),freg='',fq='';
+let saved=[];try{saved=JSON.parse(localStorage.getItem('ky-saved')||'[]')}catch(e){}
+const store=()=>{try{localStorage.setItem('ky-saved',JSON.stringify(saved))}catch(e){}};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2200)};
+const mod=(a,n)=>((a%n)+n)%n;
+
+/* starfield */
+const sky=$('#sky'),sx=sky.getContext('2d');let stars=[];
+function sizeSky(){const d=devicePixelRatio||1;sky.width=innerWidth*d;sky.height=innerHeight*d;sx.setTransform(d,0,0,d,0,0);
+ stars=Array.from({length:Math.round(innerWidth*innerHeight/3500)},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*1.2+.2,p:Math.random()*6.28,s:.5+Math.random()*1.5}))}
+function drawSky(t){sx.clearRect(0,0,innerWidth,innerHeight);for(const s of stars){const a=.35+.35*Math.sin(s.p+t*.001*s.s);sx.fillStyle=`rgba(255,240,215,${a})`;sx.beginPath();sx.arc(s.x,s.y,s.r,0,6.283);sx.fill()}}
+sizeSky();addEventListener('resize',sizeSky);
+
+/* wheel */
+const cv=$('#wheel'),cx=cv.getContext('2d');let W=0,R=0,pts=[];
+const sizeWheel=()=>{const b=$('#wb').getBoundingClientRect(),d=devicePixelRatio||1;W=b.width;cv.width=W*d;cv.height=W*d;cx.setTransform(d,0,0,d,0,0);R=W/2-6};
+const wro=new ResizeObserver(sizeWheel);wro.observe($('#wb'));
+function drawWheel(t){
+ if(!N||!W)return;const c=W/2;cx.clearRect(0,0,W,W);
+ const ang=i=>-Math.PI/2+2*Math.PI*(i-cur)/N;
+ // era band
+ const r1=R*.93,r2=R;
+ for(let k=0;k<13;k++){const a=eraFirst[k],b=k<12?eraFirst[k+1]:N;if(a==null||b<=a)continue;
+  const A=ang(a-.5),B=ang(b-.5);const on=sel>=0&&eraIdx[sel]===k;
+  cx.beginPath();cx.arc(c,c,r2,A,B);cx.arc(c,c,r1,B,A,true);cx.closePath();
+  cx.fillStyle=on?'rgba(233,180,76,.32)':(k%2?'rgba(255,255,255,.05)':'rgba(255,143,31,.09)');cx.fill();
+  cx.strokeStyle='rgba(233,180,76,.45)';cx.lineWidth=1;cx.beginPath();cx.moveTo(c+Math.cos(A)*r1,c+Math.sin(A)*r1);cx.lineTo(c+Math.cos(A)*(r1-R*.6),c+Math.sin(A)*(r1-R*.6));cx.strokeStyle='rgba(233,180,76,.12)';cx.stroke();
+  const mid=(A+B)/2,arcL=(B-A)*(r1+r2)/2;cx.font=`${Math.max(11,R*.042)}px "Tiro Devanagari Sanskrit",serif`;const txt=ERAS[k][0],tw=cx.measureText(txt).width;
+  if(arcL>tw+14){cx.save();cx.translate(c+Math.cos(mid)*(r1+r2)/2,c+Math.sin(mid)*(r1+r2)/2);let rot=mid+Math.PI/2;const m=mod(mid,2*Math.PI);if(m>0&&m<Math.PI)rot+=Math.PI;cx.rotate(rot);cx.fillStyle=on?'#ffe2a6':'rgba(244,234,216,.8)';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(txt,0,1);cx.restore()}}
+ // rings
+ cx.lineWidth=1;for(let k=0;k<13;k++){cx.strokeStyle='rgba(255,255,255,.045)';cx.beginPath();cx.arc(c,c,R*(.36+k*.044),0,6.283);cx.stroke()}
+ // yantra hub
+ const rr=R*.31,rot=RM?0:t*.00005;cx.save();cx.translate(c,c);cx.rotate(rot);cx.strokeStyle='rgba(233,180,76,.35)';
+ for(let i=0;i<16;i++){cx.save();cx.rotate(i*Math.PI/8);cx.beginPath();cx.moveTo(0,-rr*.62);cx.quadraticCurveTo(rr*.16,-rr*.82,0,-rr*.98);cx.quadraticCurveTo(-rr*.16,-rr*.82,0,-rr*.62);cx.stroke();cx.restore()}
+ for(const s of[1,-1]){cx.beginPath();for(let i=0;i<3;i++){const a=s*(-Math.PI/2)+i*2.0944;cx.lineTo(Math.cos(a)*rr*.6,Math.sin(a)*rr*.6)}cx.closePath();cx.stroke()}
+ cx.restore();cx.strokeStyle='rgba(233,180,76,.5)';cx.beginPath();cx.arc(c,c,rr,0,6.283);cx.stroke();
+ const g=cx.createRadialGradient(c,c,0,c,c,rr*.62);g.addColorStop(0,'rgba(10,8,18,.95)');g.addColorStop(1,'rgba(10,8,18,.6)');cx.fillStyle=g;cx.beginPath();cx.arc(c,c,rr*.58,0,6.283);cx.fill();
+ // stars
+ pts.length=N;const half=Math.max(1,R/300);
+ for(let i=0;i<N;i++){const e=E[i],a=ang(i),r=R*(.36+e[5]*.044),x=c+Math.cos(a)*r,y=c+Math.sin(a)*r;pts[i]=[x,y];
+  if(i===sel)continue;cx.globalAlpha=vis[i]?.9:.1;cx.fillStyle=CATS[e[5]][2];cx.beginPath();cx.arc(x,y,(vis[i]?1.9:1.1)*half,0,6.283);cx.fill()}
+ cx.globalAlpha=1;
+ if(sel>=0){const[x,y]=pts[sel],col=CATS[E[sel][5]][2];cx.strokeStyle='rgba(233,180,76,.6)';cx.beginPath();cx.moveTo(c,c-rr);cx.lineTo(x,y);cx.stroke();
+  const gl=cx.createRadialGradient(x,y,0,x,y,16*half);gl.addColorStop(0,col);gl.addColorStop(1,'transparent');cx.fillStyle=gl;cx.beginPath();cx.arc(x,y,16*half,0,6.283);cx.fill();
+  cx.fillStyle='#fff';cx.beginPath();cx.arc(x,y,3.2*half,0,6.283);cx.fill();
+  const e=E[sel];cx.textAlign='center';cx.textBaseline='middle';cx.fillStyle='rgba(233,180,76,.85)';cx.font=`${Math.max(12,R*.05)}px "Tiro Devanagari Sanskrit",serif`;cx.fillText(ERAS[eraIdx[sel]][0],c,c-rr*.3);
+  cx.fillStyle='#f4ead8';cx.font=`${Math.max(15,R*.075)}px "Tiro Devanagari Sanskrit",serif`;cx.fillText(fy(e[2]),c,c+rr*.02);
+  const k=cals(e[2])[0];cx.fillStyle='rgba(179,169,148,.9)';cx.font=`${Math.max(11,R*.036)}px "Noto Sans",sans-serif`;cx.fillText(k?'Kali '+k[1].toLocaleString('en'):CERT[e[8]][1],c,c+rr*.3)}
+ // pointer
+ cx.fillStyle='#ffb347';cx.beginPath();cx.moveTo(c,R*.075+c-R);cx.lineTo(c-7,c-R-2);cx.lineTo(c+7,c-R-2);cx.closePath();cx.fill();
+}
+function loop(t){drawSky(t);if($('#v-chakra').classList.contains('on')){const d=target-cur;cur+=Math.abs(d)<.002?d:d*.14;const s=mod(Math.round(cur),N||1);if(s!==sel&&N){sel=s;renderPanel()}drawWheel(t)}requestAnimationFrame(loop)}
+
+function goTo(i){if(!N)return;const now=mod(Math.round(target),N);let d=i-now;if(d>N/2)d-=N;if(d<-N/2)d+=N;target=Math.round(target)+d;if(RM)cur=target}
+function step(dir){if(!N)return;let i=mod(Math.round(target),N);for(let n=0;n<N;n++){i=mod(i+dir,N);if(vis[i])return goTo(i)}}
+// interaction
+let drag=null;
+const angAt=ev=>{const b=cv.getBoundingClientRect();return Math.atan2(ev.clientY-b.top-W/2,ev.clientX-b.left-W/2)};
+cv.addEventListener('pointerdown',ev=>{cv.setPointerCapture(ev.pointerId);drag={a:angAt(ev),x:ev.clientX,y:ev.clientY,moved:0,v:0,t:performance.now()};stopPlay()});
+cv.addEventListener('pointermove',ev=>{if(!drag)return;let a=angAt(ev),da=a-drag.a;if(da>Math.PI)da-=6.283;if(da<-Math.PI)da+=6.283;drag.a=a;drag.moved+=Math.abs(ev.clientX-drag.x)+Math.abs(ev.clientY-drag.y);drag.x=ev.clientX;drag.y=ev.clientY;
+ const di=-da*N/6.283;cur+=di;target=cur;const now=performance.now();drag.v=di/Math.max(1,now-drag.t)*16;drag.t=now});
+cv.addEventListener('pointerup',ev=>{if(!drag)return;if(drag.moved<6){const b=cv.getBoundingClientRect(),x=ev.clientX-b.left,y=ev.clientY-b.top;let best=-1,bd=196;
+ for(let i=0;i<N;i++){if(!pts[i])continue;const d=(pts[i][0]-x)**2+(pts[i][1]-y)**2+(vis[i]?0:120);if(d<bd){bd=d;best=i}}
+ if(best>=0){if(best===sel)openDetail(best);else goTo(best)}}else{target=Math.round(cur+drag.v*12)}drag=null});
+cv.addEventListener('wheel',ev=>{ev.preventDefault();stopPlay();target+=Math.sign(ev.deltaY)*Math.min(30,Math.max(1,Math.abs(ev.deltaY)/25))},{passive:false});
+cv.addEventListener('keydown',ev=>{if(ev.key==='ArrowRight'||ev.key==='ArrowDown'){step(1);ev.preventDefault()}else if(ev.key==='ArrowLeft'||ev.key==='ArrowUp'){step(-1);ev.preventDefault()}else if(ev.key==='Enter')openDetail(sel)});
+
+/* panel */
+const pills=e=>`<span class="pill" style="color:${CATS[e[5]][2]}"><span class="dot"></span><span style="color:var(--ink)">${CATS[e[5]][1]}</span></span>${e[4]?`<span class="pill">${esc(e[4])}</span>`:''}`;
+const certB=e=>`<span class="pill cert${e[8]}"><span class="dot"></span><span class="dev">${CERT[e[8]][0]}</span> ${CERT[e[8]][2]}</span>`;
+const calB=e=>cals(e[2]).map(([n,v])=>`<span>${n} <b>${v.toLocaleString('en')}</b></span>`).join('');
+function renderPanel(){const e=E[sel];if(!e)return;const k=eraIdx[sel];
+ const nb=[];for(let d=-3;d<=3;d++){if(!d)continue;const i=mod(sel+d,N);nb.push(i)}
+ $('#panel').innerHTML=`<div class="kicker"><span class="dev" style="color:var(--gold);font-size:16px">${ERAS[k][0]}</span> ${ERAS[k][1]} · ${ERAS[k][2]}</div>
+ <h1 class="ptitle">${esc(e[3])}</h1><div class="pdate">${esc(e[1])} ${certB(e)}</div>
+ <div class="kicker" style="margin-top:10px">${pills(e)}</div>
+ <p class="pdesc">${esc(e[6].split('\n\n')[0])}</p>
+ <div class="ctl" style="justify-content:flex-start;margin:0"><button class="btn pri" id="p-open">Read in full · ${e[7]} sources</button><button class="btn" id="p-save" aria-pressed="${saved.includes(e[0])}">${saved.includes(e[0])?'★ Saved':'☆ Save'}</button></div>
+ ${cals(e[2]).length?`<div class="cal">${calB(e)}</div>`:''}
+ <div class="near"><h4>Nearby on the wheel · event ${dn(sel+1)} of ${dn(N)}</h4>${nb.map(i=>`<button data-i="${i}"><span class="yr">${esc(fy(E[i][2]))}</span><span class="dot" style="color:${CATS[E[i][5]][2]}"></span><span class="t">${esc(E[i][3])}</span></button>`).join('')}</div>`;
+ document.querySelectorAll('.era').forEach((b,j)=>{const on=j===k;if((b.getAttribute('aria-pressed')==='true')!==on){b.setAttribute('aria-pressed',on);if(on&&$('#v-chakra').classList.contains('on'))b.scrollIntoView({inline:'center',block:'nearest',behavior:RM?'auto':'smooth'})}})}
+$('#panel').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;if(b.id==='p-open')openDetail(sel);else if(b.id==='p-save')toggleSave(E[sel][0]);else if(b.dataset.i)goTo(+b.dataset.i)});
+function toggleSave(id){const i=saved.indexOf(id);if(i<0){saved.push(id);toast('Saved to your saṅgraha')}else saved.splice(i,1);store();renderPanel();if(curView==='sangraha')renderSaved();const d=$('#d-save');if(d){d.setAttribute('aria-pressed',saved.includes(id));d.textContent=saved.includes(id)?'★ Saved':'☆ Save'}}
+
+/* detail */
+let dIdx=-1;
+async function openDetail(i){if(i<0||!E[i])return;dIdx=i;const e=E[i],k=eraIdx[i];stopPlay();
+ $('#sheet').innerHTML=`<button class="x" data-close aria-label="Close">×</button>
+ <div class="kicker"><span class="dev" style="color:var(--gold);font-size:17px">${ERAS[k][0]}</span> ${ERAS[k][1]} · ${ERAS[k][2]}</div>
+ <h2 class="ptitle">${esc(e[3])}</h2><div class="pdate">${esc(e[1])} ${certB(e)}</div>
+ <div class="kicker" style="margin:10px 0 16px">${pills(e)}</div>
+ <div class="desc">${e[6].split(/\n\n+/).map(p=>`<p>${esc(p)}</p>`).join('')}</div>
+ ${cals(e[2]).length?`<div class="cal">${calB(e)}</div>`:''}
+ <div class="ctl"><button class="btn" data-go="-1">◀ Earlier</button><button class="btn" data-go="1">Later ▶</button><button class="btn" id="d-save" aria-pressed="${saved.includes(e[0])}">${saved.includes(e[0])?'★ Saved':'☆ Save'}</button><button class="btn" id="d-copy">Copy link</button><button class="btn" id="d-wheel">Show on wheel</button></div>
+ <div class="srcs"><h3>स्रोत · Sources</h3><div id="srcl" class="slt">Loading sources…</div></div>`;
+ $('#detail').classList.add('on');$('#sheet').scrollTop=0;$('#sheet .x').focus();
+ try{if(!SRC){const r=await fetch('data/sources.json');SRC=await r.json()}const L=SRC[e[0]]||[],TY=['Primary source','Scholarly book','Journal article','Reference'];
+  if(dIdx===i)$('#srcl').outerHTML=L.length?`<ol>${L.map(s=>`<li>${/^https?:/.test(s[2])?`<a href="${esc(s[2])}" target="_blank" rel="noopener">${esc(s[1])}</a>`:esc(s[1])}<span class="ty">${TY[s[0]]}</span></li>`).join('')}</ol>`:'<p class="slt">No sources listed.</p>'}
+ catch(err){const s=$('#srcl');if(s)s.textContent='Sources could not be loaded.'}}
+$('#sheet').addEventListener('click',async ev=>{const b=ev.target.closest('button');if(!b)return;const e=E[dIdx];
+ if(b.dataset.go){let i=dIdx;for(let n=0;n<N;n++){i=mod(i+ +b.dataset.go,N);if(vis[i])break}goTo(i);openDetail(i)}
+ else if(b.id==='d-save')toggleSave(e[0]);
+ else if(b.id==='d-copy'){try{const u=location.href.split('#')[0]+'#e-'+e[0];await navigator.clipboard.writeText(u);toast('Link copied')}catch(x){toast('Copy is blocked here; use the address bar')}}
+ else if(b.id==='d-wheel'){closeOv();location.hash='e-'+e[0]}});
+const closeOv=()=>document.querySelectorAll('.ov.on:not(#intro)').forEach(o=>o.classList.remove('on'));
+document.addEventListener('click',ev=>{if(ev.target.closest('[data-close]')||ev.target.classList?.contains('ov')&&ev.target.id!=='intro')closeOv()});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape')closeOv()});
+
+/* filters */
+function applyFilter(){const q=norm(fq.trim());let n=0;
+ for(let i=0;i<N;i++){const e=E[i];const v=fcat.has(e[5])&&fcert.has(e[8])&&(!freg||e[4]===freg)&&(!q||e._s.includes(q));vis[i]=v;if(v)n++}
+ const active=fcat.size<13||fcert.size<3||freg;$('#fc').textContent=active?'·'+n:'';
+ $('#ycount').textContent=`${n.toLocaleString('en')} of ${N.toLocaleString('en')} moments${q?` matching “${fq.trim()}”`:''}`;
+ if(curView==='yatra')renderYatra();return n}
+function buildFilter(){
+ $('#fcat').innerHTML=CATS.map((c,i)=>`<button class="chip" data-c="${i}" aria-pressed="true"><span class="dot" style="color:${c[2]}"></span><span><span class="dev">${c[0]}</span><small>${c[1]}</small></span></button>`).join('');
+ $('#fcert').innerHTML=CERT.map((c,i)=>`<button class="chip cert${i}" data-k="${i}" aria-pressed="true"><span class="dot"></span><span><span class="dev">${c[0]}</span><small>${c[2]}</small></span></button>`).join('');
+ const rc={};E.forEach(e=>{if(e[4])rc[e[4]]=(rc[e[4]]||0)+1});
+ $('#freg').insertAdjacentHTML('beforeend',Object.entries(rc).sort((a,b)=>b[1]-a[1]).map(([r,n])=>`<option value="${esc(r)}">${esc(r)} (${n})</option>`).join(''))}
+$('#fcat').addEventListener('click',ev=>{const b=ev.target.closest('.chip');if(!b)return;const i=+b.dataset.c;fcat.has(i)?fcat.delete(i):fcat.add(i);b.setAttribute('aria-pressed',fcat.has(i));applyFilter()});
+$('#fcert').addEventListener('click',ev=>{const b=ev.target.closest('.chip');if(!b)return;const i=+b.dataset.k;fcert.has(i)?fcert.delete(i):fcert.add(i);b.setAttribute('aria-pressed',fcert.has(i));applyFilter()});
+$('#freg').addEventListener('change',ev=>{freg=ev.target.value;applyFilter()});
+$('#fall').addEventListener('click',()=>{fcat=new Set(CATS.map((_,i)=>i));fcert=new Set([0,1,2]);freg='';$('#freg').value='';document.querySelectorAll('.filt .chip').forEach(c=>c.setAttribute('aria-pressed','true'));applyFilter()});
+let qt;$('#q').addEventListener('input',ev=>{clearTimeout(qt);qt=setTimeout(()=>{fq=ev.target.value;const n=applyFilter();if(n&&curView==='chakra'&&!vis[sel])step(1)},180)});
+$('#q').addEventListener('keydown',ev=>{if(ev.key==='Enter'){if(curView==='chakra')step(1);else if(curView!=='yatra')location.hash='yatra'}});
+
+/* controls */
+const stopPlay=()=>{if(playing){clearInterval(playing);playing=null;$('#b-play').setAttribute('aria-pressed','false');$('#b-play').textContent='▶ Play'}};
+$('#b-play').onclick=()=>{if(playing)return stopPlay();step(1);playing=setInterval(()=>step(1),5500);$('#b-play').setAttribute('aria-pressed','true');$('#b-play').textContent='❚❚ Pause'};
+$('#b-next').onclick=()=>{stopPlay();step(1)};$('#b-prev').onclick=()=>{stopPlay();step(-1)};
+$('#b-first').onclick=()=>{stopPlay();goTo(0)};$('#b-last').onclick=()=>{stopPlay();goTo(N-1)};
+$('#b-today').onclick=()=>{stopPlay();const i=E.findIndex(e=>e[0]==='13-139');goTo(i>=0?i:eraFirst[12]-1)};
+$('#b-rand').onclick=()=>{stopPlay();const v=[];vis.forEach((x,i)=>x&&v.push(i));if(v.length)goTo(v[Math.floor(Math.random()*v.length)])};
+$('#b-filt').onclick=()=>$('#filter').classList.add('on');
+let ac=null;$('#b-snd').onclick=()=>{const b=$('#b-snd');try{if(ac){ac.close();ac=null;b.setAttribute('aria-pressed','false');return}
+ ac=new (window.AudioContext||window.webkitAudioContext)();const out=ac.createGain();out.gain.value=0;out.gain.linearRampToValueAtTime(.05,ac.currentTime+2);const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1100;lp.connect(out);out.connect(ac.destination);
+ [[130.81,0],[196,1.4],[261.63,2.8],[130.81,4.2]].forEach(([f,o],j)=>{const os=ac.createOscillator(),g=ac.createGain();os.type='sawtooth';os.frequency.value=f*(1+(j-1.5)*.0008);g.gain.value=0;os.connect(g);g.connect(lp);os.start();
+  const pl=()=>{const t=ac.currentTime;for(let n=0;n<40;n++){const s=t+o+n*5.6;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.5,s+.05);g.gain.exponentialRampToValueAtTime(.05,s+5.4)}};pl()});
+ b.setAttribute('aria-pressed','true')}catch(e){toast('Sound is not available here')}};
+
+/* era rail */
+function buildRail(){$('#rail').innerHTML=ERAS.map((r,k)=>`<button class="era" data-k="${k}" aria-pressed="false"><span class="dev">${r[0]}</span><small>${r[1]} · ${r[3]}</small></button>`).join('');
+ $('#rail').addEventListener('click',ev=>{const b=ev.target.closest('.era');if(!b)return;const k=+b.dataset.k;if(curView==='yatra'){const h=document.getElementById('era-'+k);if(h)h.scrollIntoView({behavior:RM?'auto':'smooth'})}else{if(curView!=='chakra')location.hash='chakra';stopPlay();goTo(eraFirst[k])}})}
+
+/* yatra */
+function renderYatra(){let h='',last=-1;
+ for(let i=0;i<N;i++){if(!vis[i])continue;const e=E[i],k=eraIdx[i];
+  if(k!==last){if(last>=0)h+='</div>';const r=ERAS[k];const cnt=eraCount(k);h+=`<div class="ehead" id="era-${k}"><div class="num">${dn(k+1)}</div><h2><span class="dev">${r[0]}</span><em>${r[1]} · ${r[2]}</em></h2><p>${r[4]}</p><small>${r[3]} · ${cnt} moments shown</small></div><div class="rows spine">`;last=k}
+  h+=`<button class="row" data-i="${i}"><span class="yr">${esc(e[8]===1?'c. '+fy(e[2]):fy(e[2]))}</span><span class="dot" style="color:${CATS[e[5]][2]}"></span><span class="t">${esc(e[3])}</span><span class="rg">${esc(e[4])}</span></button>`}
+ $('#ylist').innerHTML=h?h+'</div>':'<div class="empty">No moments match. Try clearing the search or filters.</div>'}
+const eraCount=k=>{let n=0;for(let i=0;i<N;i++)if(vis[i]&&eraIdx[i]===k)n++;return n};
+$('#ylist').addEventListener('click',ev=>{const b=ev.target.closest('.row');if(b){const i=+b.dataset.i;cur=target=i;openDetail(i)}});
+
+/* saved */
+function renderSaved(){const L=saved.map(id=>E.findIndex(e=>e[0]===id)).filter(i=>i>=0).sort((a,b)=>a-b);
+ $('#saved').innerHTML=`<div class="sec" style="margin-top:0"><h2>संग्रह · Your saved moments</h2><p class="lead">Kept in this browser only. Tap ☆ Save on any event to add it.</p></div>`+(L.length?`<div class="rows spine">${L.map(i=>{const e=E[i];return `<button class="row" data-i="${i}"><span class="yr">${esc(fy(e[2]))}</span><span class="dot" style="color:${CATS[e[5]][2]}"></span><span class="t">${esc(e[3])}</span><span class="rg">${esc(e[4])}</span></button>`}).join('')}</div>`:'<div class="empty">Nothing saved yet. Turn the wheel and save the moments you want to return to.</div>')}
+$('#saved').addEventListener('click',ev=>{const b=ev.target.closest('.row');if(b)openDetail(+b.dataset.i)});
+
+/* kala */
+function buildKala(){const d=new Date(),Y=d.getFullYear(),m=d.getMonth(),dd=d.getDate();const afterMesha=m>3||(m===3&&dd>=14);
+ const kali=Y+3101-(afterMesha?0:1);$('#kali').textContent=dn(kali);
+ $('#todaycal').innerHTML=`<span>Kali <b>${kali.toLocaleString('en')}</b></span><span>Vikrama Saṃvat ≈ <b>${Y+57-(m<3?1:0)}</b></span><span>Śaka <b>${Y-78-((m<2||(m===2&&dd<22))?1:0)}</b></span><span>Brahmā’s year <b>51</b></span>`;
+ const yg=[['सत्य','Satya',1728000,'#e9b44c','4 legs'],['त्रेता','Tretā',1296000,'#d98b2b','3 legs'],['द्वापर','Dvāpara',864000,'#a5562a','2 legs'],['कलि','Kali',432000,'#5b2b4a','1 leg']];
+ const pos=(1728000+1296000+864000+(kali-1))/4320000*100;
+ $('#yuga').innerHTML=yg.map(y=>`<div style="flex:${y[2]};background:${y[3]};color:${y[0]==='कलि'?'#f4ead8':'#1a0f00'}"><span class="dev">${y[0]}</span><small>${y[0]==='कलि'?y[2].toLocaleString('en'):`${y[1]} · ${y[2].toLocaleString('en')} yrs · ${y[4]}`}</small></div>`).join('')+`<span class="here" style="left:calc(${pos}% - 1px)" title="Kali ${kali}"></span>`;
+ $('#yuga').style.position='relative';
+ const L=[['Divya varṣa','दिव्य वर्ष','One year of the devas',360],['Kali Yuga','कलियुग','1,200 divine years',432000],['Mahāyuga','महायुग','Four yugas',4320000],['Manvantara','मन्वन्तर','71 Mahāyugas',306720000],['Kalpa','कल्प','A day of Brahmā',4320000000],['Brahmā’s life','परायु','100 years of Brahmā',311040000000000]];
+ const mx=Math.log10(L[L.length-1][3]);
+ $('#ladder').innerHTML=L.map(l=>`<div class="lad"><div><span class="dev" style="font-size:18px">${l[1]}</span> <small style="color:var(--mut)">${l[0]}</small></div><div><div class="bar" style="width:${(Math.log10(l[3])/mx*100).toFixed(1)}%"></div></div><div class="v">${l[3].toLocaleString('en')} yrs</div></div>`).join('')}
+
+/* routing */
+let curView='chakra';
+function route(){const h=location.hash.slice(1);let v=h||'chakra';
+ if(h.startsWith('e-')){const i=E.findIndex(e=>e[0]===h.slice(2));v='chakra';if(i>=0){cur=target=i;sel=-1;setTimeout(()=>openDetail(i),60)}}
+ if(!['chakra','yatra','kala','sangraha'].includes(v))v='chakra';curView=v;
+ document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+ document.querySelectorAll('nav.tabs a').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ if(v==='yatra')renderYatra();if(v==='sangraha')renderSaved();if(v==='chakra')requestAnimationFrame(sizeWheel)}
+addEventListener('hashchange',route);
+
+/* load */
+async function load(){const pg=$('#pg');try{const r=await fetch('data/cards.json');const rd=r.body.getReader();let got=0,ch=[];const tot=1157017;
+ for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);got+=value.length;pg.style.width=Math.min(100,got/tot*100)+'%';$('#ld').textContent=`Gathering the ages… ${(got/1048576).toFixed(1)} MB`}
+ const txt=new TextDecoder().decode(await new Blob(ch).arrayBuffer());E=JSON.parse(txt)}catch(e){$('#ld').textContent='The data could not be loaded. Please reload the page.';return}
+ E.forEach((e,i)=>{e._o=i;e._e=eraOf(e)});E.sort((a,b)=>a._e-b._e||a._o-b._o);
+ N=E.length;vis=new Array(N).fill(true);E.forEach((e,i)=>{e._s=norm(e[3]+' '+e[4]+' '+e[6]);eraIdx[i]=e._e});
+ for(let i=N-1;i>=0;i--)eraFirst[eraIdx[i]]=i;
+ $('#s-n').textContent=N.toLocaleString('en');pg.style.width='100%';
+ buildRail();buildFilter();buildKala();applyFilter();
+ const today=E.findIndex(e=>e[0]==='13-139');cur=target=0;
+ $('#ld').textContent='Ready. 1,989 moments from the first kalpa to Kalki.';const b=$('#begin');b.disabled=false;b.focus();
+ b.onclick=()=>{$('#intro').classList.remove('on');if(!location.hash.startsWith('#e-')){cur=0;target=today>0?today:N-1;if(RM)cur=target}};
+ route();if(location.hash.length>1)$('#intro').classList.remove('on')}
+buildKala();requestAnimationFrame(loop);load();
+}
+</script>
+</body>
+</html>
