@@ -7,7 +7,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%2307060d' stroke='%23e9b44c' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23ff8f1f'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Sanskrit:ital@0;1&family=Noto+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Sanskrit:ital@0;1&family=Noto+Sans:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* VOICE: reverent, scholarly, quietly luminous, like a night pūjā under stars.
    IDEA: a Kālacakra astrolabe: a brass wheel of time read against the night sky.
@@ -17,7 +17,7 @@
 :root{color-scheme:dark;--bg:#07060d;--bg2:#100d1a;--card:#14101fcc;--line:#ffffff1a;--ink:#f4ead8;--mut:#b3a994;--gold:#e9b44c;--saff:#ff8f1f;--ver:#e4572e;--glow:#ffb34766;--r:14px}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:120px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans","Noto Sans Devanagari",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
 #sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 .neb{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(60% 50% at 80% 10%,#ff8f1f14,transparent 70%),radial-gradient(50% 60% at 10% 90%,#3a1d6a33,transparent 70%),radial-gradient(40% 40% at 50% 50%,#e9b44c0a,transparent 70%)}
 main,header,.rail{position:relative;z-index:1}
@@ -65,6 +65,9 @@ main{padding:clamp(14px,2.5vw,32px) max(3vw,12px) 60px;max-width:1400px;margin:0
 .dot{width:9px;height:9px;border-radius:50%;flex:none;box-shadow:0 0 8px currentColor;background:currentColor}
 .ptitle{font-size:clamp(28px,3.2vw,42px);line-height:1.08;margin:12px 0 6px;text-wrap:balance}
 .pdate{font-size:17px;color:var(--gold);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn.lang{border-color:#e9b44c88;color:#ffe2a6}.btn.lang .dev{font-size:16px}
+.hi-desc{font-family:"Noto Sans Devanagari","Noto Sans",sans-serif;font-size:17px;line-height:1.75}
+.hi-note{font-size:13px;color:var(--mut);margin:6px 0 0}
 .pdesc{color:#e6dcc9;margin:14px 0;display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}
 .cal{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
 .cal span{font-size:13px;background:#ffffff0a;border-radius:8px;padding:3px 9px;color:var(--mut);white-space:nowrap}
@@ -309,6 +312,11 @@ const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().re
 let E=[],N=0,vis=[],eraIdx=[],eraFirst=[],SRC=null,cur=0,target=0,sel=-1,playing=null;
 let fcat=new Set(CATS.map((_,i)=>i)),fcert=new Set([0,1,2]),freg='',fq='';
 let saved=[];try{saved=JSON.parse(localStorage.getItem('ky-saved')||'[]')}catch(e){}
+let HI={},lang='en';try{lang=localStorage.getItem('ky-lang')||'en'}catch(e){}
+const isHi=e=>lang==='hi'&&!!HI[e[0]];const tt=e=>isHi(e)?HI[e[0]][0]:e[3];const td=e=>isHi(e)?HI[e[0]][1]:e[6];
+const langB=id=>`<button class="btn lang" id="${id}" aria-pressed="${lang==='hi'}">${lang==='hi'?'A · English':'<span class="dev">अ</span> हिन्दी'}</button>`;
+const hiNote=e=>lang==='hi'&&!HI[e[0]]?'<p class="hi-note dev">इस घटना का हिन्दी अनुवाद शीघ्र उपलब्ध होगा।</p>':'';
+function setLang(l){lang=l;try{localStorage.setItem('ky-lang',l)}catch(e){}if(sel>=0)renderPanel();if(dIdx>=0&&$('#detail').classList.contains('on'))openDetail(dIdx);if(curView==='yatra')renderYatra();if(curView==='sangraha')renderSaved();toast(l==='hi'?'हिन्दी चुनी गई':'English selected')}
 const store=()=>{try{localStorage.setItem('ky-saved',JSON.stringify(saved))}catch(e){}};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2200)};
 const mod=(a,n)=>((a%n)+n)%n;
@@ -381,14 +389,14 @@ const calB=e=>cals(e[2]).map(([n,v])=>`<span>${n} <b>${v.toLocaleString('en')}</
 function renderPanel(){const e=E[sel];if(!e)return;const k=eraIdx[sel];
  const nb=[];for(let d=-3;d<=3;d++){if(!d)continue;const i=mod(sel+d,N);nb.push(i)}
  $('#panel').innerHTML=`<div class="kicker"><span class="dev" style="color:var(--gold);font-size:16px">${ERAS[k][0]}</span> ${ERAS[k][1]} · ${ERAS[k][2]}</div>
- <h1 class="ptitle">${esc(e[3])}</h1><div class="pdate">${esc(e[1])} ${certB(e)}</div>
+ <h1 class="ptitle"${isHi(e)?' lang="hi"':''}>${esc(tt(e))}</h1><div class="pdate">${esc(e[1])} ${certB(e)}</div>
  <div class="kicker" style="margin-top:10px">${pills(e)}</div>
- <p class="pdesc">${esc(e[6].split('\n\n')[0])}</p>
- <div class="ctl" style="justify-content:flex-start;margin:0"><button class="btn pri" id="p-open">Read in full · ${e[7]} sources</button><button class="btn" id="p-save" aria-pressed="${saved.includes(e[0])}">${saved.includes(e[0])?'★ Saved':'☆ Save'}</button></div>
+ ${hiNote(e)}<p class="pdesc${isHi(e)?' hi-desc':''}"${isHi(e)?' lang="hi"':''}>${esc(td(e).split('\n\n')[0])}</p>
+ <div class="ctl" style="justify-content:flex-start;margin:0">${langB('p-lang')}<button class="btn pri" id="p-open">Read in full · ${e[7]} sources</button><button class="btn" id="p-save" aria-pressed="${saved.includes(e[0])}">${saved.includes(e[0])?'★ Saved':'☆ Save'}</button></div>
  ${cals(e[2]).length?`<div class="cal">${calB(e)}</div>`:''}
- <div class="near"><h4>Nearby on the wheel · event ${dn(sel+1)} of ${dn(N)}</h4>${nb.map(i=>`<button data-i="${i}"><span class="yr">${esc(fy(E[i][2]))}</span><span class="dot" style="color:${CATS[E[i][5]][2]}"></span><span class="t">${esc(E[i][3])}</span></button>`).join('')}</div>`;
+ <div class="near"><h4>Nearby on the wheel · event ${dn(sel+1)} of ${dn(N)}</h4>${nb.map(i=>`<button data-i="${i}"><span class="yr">${esc(fy(E[i][2]))}</span><span class="dot" style="color:${CATS[E[i][5]][2]}"></span><span class="t">${esc(tt(E[i]))}</span></button>`).join('')}</div>`;
  document.querySelectorAll('.era').forEach((b,j)=>{const on=j===k;if((b.getAttribute('aria-pressed')==='true')!==on){b.setAttribute('aria-pressed',on);if(on&&$('#v-chakra').classList.contains('on'))b.scrollIntoView({inline:'center',block:'nearest',behavior:RM?'auto':'smooth'})}})}
-$('#panel').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;if(b.id==='p-open')openDetail(sel);else if(b.id==='p-save')toggleSave(E[sel][0]);else if(b.dataset.i)goTo(+b.dataset.i)});
+$('#panel').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;if(b.id==='p-open')openDetail(sel);else if(b.id==='p-save')toggleSave(E[sel][0]);else if(b.id==='p-lang')setLang(lang==='hi'?'en':'hi');else if(b.dataset.i)goTo(+b.dataset.i)});
 function toggleSave(id){const i=saved.indexOf(id);if(i<0){saved.push(id);toast('Saved to your saṅgraha')}else saved.splice(i,1);store();renderPanel();if(curView==='sangraha')renderSaved();const d=$('#d-save');if(d){d.setAttribute('aria-pressed',saved.includes(id));d.textContent=saved.includes(id)?'★ Saved':'☆ Save'}}
 
 /* detail */
@@ -396,11 +404,11 @@ let dIdx=-1;
 async function openDetail(i){if(i<0||!E[i])return;dIdx=i;const e=E[i],k=eraIdx[i];stopPlay();
  $('#sheet').innerHTML=`<button class="x" data-close aria-label="Close">×</button>
  <div class="kicker"><span class="dev" style="color:var(--gold);font-size:17px">${ERAS[k][0]}</span> ${ERAS[k][1]} · ${ERAS[k][2]}</div>
- <h2 class="ptitle">${esc(e[3])}</h2><div class="pdate">${esc(e[1])} ${certB(e)}</div>
+ <h2 class="ptitle"${isHi(e)?' lang="hi"':''}>${esc(tt(e))}</h2><div class="pdate">${esc(e[1])} ${certB(e)}</div>
  <div class="kicker" style="margin:10px 0 16px">${pills(e)}</div>
- <div class="desc">${e[6].split(/\n\n+/).map(p=>`<p>${esc(p)}</p>`).join('')}</div>
+ ${hiNote(e)}<div class="desc${isHi(e)?' hi-desc':''}"${isHi(e)?' lang="hi"':''}>${td(e).split(/\n\n+/).map(p=>`<p>${esc(p)}</p>`).join('')}</div>
  ${cals(e[2]).length?`<div class="cal">${calB(e)}</div>`:''}
- <div class="ctl"><button class="btn" data-go="-1">◀ Earlier</button><button class="btn" data-go="1">Later ▶</button><button class="btn" id="d-save" aria-pressed="${saved.includes(e[0])}">${saved.includes(e[0])?'★ Saved':'☆ Save'}</button><button class="btn" id="d-copy">Copy link</button><button class="btn" id="d-wheel">Show on wheel</button></div>
+ <div class="ctl">${langB('d-lang')}<button class="btn" data-go="-1">◀ Earlier</button><button class="btn" data-go="1">Later ▶</button><button class="btn" id="d-save" aria-pressed="${saved.includes(e[0])}">${saved.includes(e[0])?'★ Saved':'☆ Save'}</button><button class="btn" id="d-copy">Copy link</button><button class="btn" id="d-wheel">Show on wheel</button></div>
  <div class="srcs"><h3>स्रोत · Sources</h3><div id="srcl" class="slt">Loading sources…</div></div>`;
  $('#detail').classList.add('on');$('#sheet').scrollTop=0;$('#sheet .x').focus();
  try{if(!SRC){const r=await fetch('data/sources.json');SRC=await r.json()}const L=SRC[e[0]]||[],TY=['Primary source','Scholarly book','Journal article','Reference'];
@@ -408,7 +416,7 @@ async function openDetail(i){if(i<0||!E[i])return;dIdx=i;const e=E[i],k=eraIdx[i
  catch(err){const s=$('#srcl');if(s)s.textContent='Sources could not be loaded.'}}
 $('#sheet').addEventListener('click',async ev=>{const b=ev.target.closest('button');if(!b)return;const e=E[dIdx];
  if(b.dataset.go){let i=dIdx;for(let n=0;n<N;n++){i=mod(i+ +b.dataset.go,N);if(vis[i])break}goTo(i);openDetail(i)}
- else if(b.id==='d-save')toggleSave(e[0]);
+ else if(b.id==='d-save')toggleSave(e[0]);else if(b.id==='d-lang')setLang(lang==='hi'?'en':'hi');
  else if(b.id==='d-copy'){try{const u=location.href.split('#')[0]+'#e-'+e[0];await navigator.clipboard.writeText(u);toast('Link copied')}catch(x){toast('Copy is blocked here; use the address bar')}}
  else if(b.id==='d-wheel'){closeOv();location.hash='e-'+e[0]}});
 const closeOv=()=>document.querySelectorAll('.ov.on:not(#intro)').forEach(o=>o.classList.remove('on'));
@@ -468,14 +476,14 @@ function buildRail(){$('#rail').innerHTML=ERAS.map((r,k)=>`<button class="era" d
 function renderYatra(){let h='',last=-1;
  for(let i=0;i<N;i++){if(!vis[i])continue;const e=E[i],k=eraIdx[i];
   if(k!==last){if(last>=0)h+='</div>';const r=ERAS[k];const cnt=eraCount(k);h+=`<div class="ehead" id="era-${k}"><div class="num">${dn(k+1)}</div><h2><span class="dev">${r[0]}</span><em>${r[1]} · ${r[2]}</em></h2><p>${r[4]}</p><small>${r[3]} · ${cnt} moments shown</small></div><div class="rows spine">`;last=k}
-  h+=`<button class="row" data-i="${i}"><span class="yr">${esc(e[8]===1?'c. '+fy(e[2]):fy(e[2]))}</span><span class="dot" style="color:${CATS[e[5]][2]}"></span><span class="t">${esc(e[3])}</span><span class="rg">${esc(e[4])}</span></button>`}
+  h+=`<button class="row" data-i="${i}"><span class="yr">${esc(e[8]===1?'c. '+fy(e[2]):fy(e[2]))}</span><span class="dot" style="color:${CATS[e[5]][2]}"></span><span class="t">${esc(tt(e))}</span><span class="rg">${esc(e[4])}</span></button>`}
  $('#ylist').innerHTML=h?h+'</div>':'<div class="empty">No moments match. Try clearing the search or filters.</div>'}
 const eraCount=k=>{let n=0;for(let i=0;i<N;i++)if(vis[i]&&eraIdx[i]===k)n++;return n};
 $('#ylist').addEventListener('click',ev=>{const b=ev.target.closest('.row');if(b){const i=+b.dataset.i;cur=target=i;openDetail(i)}});
 
 /* saved */
 function renderSaved(){const L=saved.map(id=>E.findIndex(e=>e[0]===id)).filter(i=>i>=0).sort((a,b)=>a-b);
- $('#saved').innerHTML=`<div class="sec" style="margin-top:0"><h2>संग्रह · Your saved moments</h2><p class="lead">Kept in this browser only. Tap ☆ Save on any event to add it.</p></div>`+(L.length?`<div class="rows spine">${L.map(i=>{const e=E[i];return `<button class="row" data-i="${i}"><span class="yr">${esc(fy(e[2]))}</span><span class="dot" style="color:${CATS[e[5]][2]}"></span><span class="t">${esc(e[3])}</span><span class="rg">${esc(e[4])}</span></button>`}).join('')}</div>`:'<div class="empty">Nothing saved yet. Turn the wheel and save the moments you want to return to.</div>')}
+ $('#saved').innerHTML=`<div class="sec" style="margin-top:0"><h2>संग्रह · Your saved moments</h2><p class="lead">Kept in this browser only. Tap ☆ Save on any event to add it.</p></div>`+(L.length?`<div class="rows spine">${L.map(i=>{const e=E[i];return `<button class="row" data-i="${i}"><span class="yr">${esc(fy(e[2]))}</span><span class="dot" style="color:${CATS[e[5]][2]}"></span><span class="t">${esc(tt(e))}</span><span class="rg">${esc(e[4])}</span></button>`}).join('')}</div>`:'<div class="empty">Nothing saved yet. Turn the wheel and save the moments you want to return to.</div>')}
 $('#saved').addEventListener('click',ev=>{const b=ev.target.closest('.row');if(b)openDetail(+b.dataset.i)});
 
 /* kala */
@@ -509,6 +517,7 @@ async function load(){const pg=$('#pg');try{const r=await fetch('data/cards.json
  for(let i=N-1;i>=0;i--)eraFirst[eraIdx[i]]=i;
  $('#s-n').textContent=N.toLocaleString('en');pg.style.width='100%';
  buildRail();buildFilter();buildKala();applyFilter();
+ fetch('data/hi.json').then(r=>r.json()).then(j=>{HI=j;const ix={};E.forEach((e,i)=>ix[e[0]]=i);for(const k in j){const e=E[ix[k]];if(e)e._s+=' '+j[k][0]+' '+j[k][1]}if(sel>=0)renderPanel();if(curView==='yatra')renderYatra()}).catch(()=>{});
  const today=E.findIndex(e=>e[0]==='13-139');cur=target=0;
  $('#ld').textContent='Ready. 1,989 moments from the first kalpa to Kalki.';const b=$('#begin');b.disabled=false;b.focus();
  b.onclick=()=>{$('#intro').classList.remove('on');startNarr();if(!location.hash.startsWith('#e-')){cur=0;target=today>0?today:N-1;if(RM)cur=target}};
